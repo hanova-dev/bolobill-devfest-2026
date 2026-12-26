@@ -8,6 +8,7 @@ import {
   FileSpreadsheet,
   Globe,
   ImagePlus,
+  KeyRound,
   Smartphone,
   Store,
   Trash2,
@@ -19,6 +20,7 @@ import { stopSpeaking, unlockSpeechAudio } from "../lib/audio";
 import type { AppSettings, Language, StoredState } from "../types";
 import { getTodayDateKey } from "../lib/billMath";
 import { COPY } from "../lib/i18n";
+import { IS_STANDALONE, readGeminiKey, saveGeminiKey } from "../lib/runtime";
 import { resizeImageFileToBase64 } from "../lib/imageUtils";
 import { usePWAInstall } from "../lib/pwa";
 import {
@@ -70,6 +72,8 @@ export function SettingsView({
   const [accountNumber, setAccountNumber] = useState(
     state.settings.paymentAccountNumber
   );
+
+  const [geminiKey, setGeminiKey] = useState(readGeminiKey);
 
   // Restore backup preview state
   const [pendingRestore, setPendingRestore] = useState<{
@@ -324,6 +328,52 @@ export function SettingsView({
           <span>{t.saveSettingsBtn}</span>
         </button>
       </section>
+
+      {/* Gemini key: only when there is no server to hold one */}
+      {IS_STANDALONE && (
+        <section className="bg-parchi border border-rule-strong rounded-2xl p-4 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-bold text-bottle">
+            <KeyRound className="w-4 h-4 shrink-0" />
+            <span>{lang === "ur" ? "آواز اور تصویر (Gemini key)" : "Voice and photos (Gemini key)"}</span>
+          </div>
+          <p className="text-xs text-ink-muted leading-relaxed">
+            {lang === "ur"
+              ? "آواز سے بل اور تصویر اسکین کے لیے اپنی مفت key ڈالیں۔ یہ صرف اسی فون میں رہتی ہے۔"
+              : "Add your own free key to bill by voice and scan photos. It stays on this device."}
+          </p>
+          <input
+            type="password"
+            dir="ltr"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Gemini API key"
+            value={geminiKey}
+            onChange={(e) => setGeminiKey(e.target.value)}
+            placeholder="Gemini API key"
+            className="w-full min-h-[48px] px-3.5 rounded-xl bg-cream border border-rule-strong text-base text-ink text-start focus:outline-none focus:border-bottle"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                saveGeminiKey(geminiKey);
+                onToast(t.settingsSavedToast);
+              }}
+              className="min-h-[48px] rounded-xl bg-bottle text-white font-bold text-sm"
+            >
+              {lang === "ur" ? "key محفوظ کریں" : "Save key"}
+            </button>
+            <a
+              href="https://aistudio.google.com/apikey"
+              target="_blank"
+              rel="noreferrer"
+              className="min-h-[48px] px-3 rounded-xl bg-cream border border-rule-strong text-ink font-bold text-sm flex items-center justify-center"
+            >
+              {lang === "ur" ? "مفت key لیں" : "Get a free key"}
+            </a>
+          </div>
+        </section>
+      )}
 
       {/* Language Toggle */}
       <section className="bg-parchi border border-rule-strong rounded-2xl p-4 space-y-3">

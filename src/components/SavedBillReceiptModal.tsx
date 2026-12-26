@@ -7,6 +7,7 @@ import {
   Undo2,
   X,
 } from "lucide-react";
+import { RECEIPT_ORIGIN } from "../lib/runtime";
 import type { AppSettings, Language, SavedBill } from "../types";
 import { calculateBill, formatMoney, getLocalMeasureLabel } from "../lib/billMath";
 import { COPY, formatWhatsAppBillUrl } from "../lib/i18n";
@@ -38,7 +39,7 @@ export function SavedBillReceiptModal({
     settings.shopNameUrdu || settings.shopNameEnglish || t.brand;
 
   const qr = useMemo(
-    () => encodeBillToQrUrl(bill, settings, window.location.origin),
+    () => encodeBillToQrUrl(bill, settings, RECEIPT_ORIGIN),
     [bill, settings]
   );
 

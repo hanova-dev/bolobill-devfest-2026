@@ -19,6 +19,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+import { RECEIPT_ORIGIN } from "../lib/runtime";
 import type {
   AppSettings,
   Customer,
@@ -170,7 +171,7 @@ export function KhataView({
           currentCustomer,
           customerTx,
           settings,
-          window.location.origin
+          RECEIPT_ORIGIN
         ).url
       : "";
 
@@ -179,7 +180,7 @@ export function KhataView({
         currentCustomer,
         customerTx,
         settings,
-        window.location.origin
+        RECEIPT_ORIGIN
       );
       try {
         if (navigator.share) {
