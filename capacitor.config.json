@@ -1,0 +1,13 @@
+{
+  "appId": "pk.bolobill.app",
+  "appName": "BoloBill",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#F7F2E7"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable"
+    }
+  }
+}

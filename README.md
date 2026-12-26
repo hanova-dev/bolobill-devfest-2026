@@ -4,10 +4,16 @@
 
 Built in Google AI Studio with Gemini for the GDG Cloud Islamabad DevFest 2026 Buildathon.
 
-- Live app: https://bolobill.ai.studio
-- AI Studio: https://aistudio.google.com/apps/8da41532-2b6e-4952-b4d2-9ddeab4d43ea
+## Try it
 
-The live app runs on the event's temporary cloud credit, so it may go offline after the credit ends. The steps below run the same app on your own computer.
+| | |
+|---|---|
+| **Android app** | [Download BoloBill.apk](https://github.com/hanova-dev/bolobill-devfest-2026/releases/latest) |
+| **Web, always on** | https://hanova-dev.github.io/bolobill-devfest-2026/ |
+| **Buildathon live app** | https://bolobill.ai.studio (voice works without a key; runs on the event's temporary credit, so it may go offline) |
+| **AI Studio** | https://aistudio.google.com/apps/8da41532-2b6e-4952-b4d2-9ddeab4d43ea |
+
+In the Android app and the always-on web version, voice and photos need your own free Gemini key, added in Settings. Everything else works without one.
 
 ## What it does
 
@@ -30,7 +36,9 @@ Gemini listens and reads. It returns the items as structured JSON. Every total, 
 
 | Part | Where |
 |---|---|
-| Voice, register scan and rate list endpoints | `server.ts` |
+| Everything Gemini is asked: prompts, schemas, checks | `src/lib/geminiCore.ts` |
+| Server that holds the key for the live app | `server.ts` |
+| Same Gemini code running on the phone, with the user's key | `src/standalone/` |
 | Bill maths | `src/lib/billMath.ts` |
 | Turning speech into bill actions | `src/lib/voiceActions.ts` |
 | Data on the phone (IndexedDB) | `src/lib/db.ts` |
@@ -51,7 +59,9 @@ cp .env.example .env      # put your key in GEMINI_API_KEY
 npm run dev               # http://localhost:3000
 ```
 
-Tests: `npx tsx tests/core.test.ts`
+Tests: `npm test`
+
+Every push to `main` is tested, published to GitHub Pages and built into an Android app. The app is opened on an emulator before it is released (`.github/workflows/release.yml`).
 
 ## Limits
 

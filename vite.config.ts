@@ -5,39 +5,54 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
-export default defineConfig(() => {
+// Builds that run without server.ts (see src/lib/runtime.ts)
+const PAGES_BASE = '/bolobill-devfest-2026/';
+const PAGES_ORIGIN = 'https://hanova-dev.github.io/bolobill-devfest-2026';
+
+export default defineConfig(({mode}) => {
+  const isPages = mode === 'pages';
+  const isAndroid = mode === 'android';
+  const base = isPages ? PAGES_BASE : '/';
+  const standaloneEnv = {
+    'import.meta.env.VITE_STANDALONE': JSON.stringify('1'),
+    'import.meta.env.VITE_RECEIPT_ORIGIN': JSON.stringify(PAGES_ORIGIN),
+  };
   return {
+    base,
+    define: isPages || isAndroid ? standaloneEnv : {},
     plugins: [
       react(),
       tailwindcss(),
+      // The Android app already carries all its files, so it needs no service worker
       VitePWA({
+        disable: isAndroid,
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
-          id: '/',
+          id: base,
           name: 'BoloBill (بولو بل)',
           short_name: 'BoloBill',
           description: 'Voice billing, khata, and QR receipt app for Pakistani shopkeepers.',
           theme_color: '#14452F',
           background_color: '#F7F2E7',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: 'pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -49,7 +64,7 @@ export default defineConfig(() => {
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallback: '/index.html',
+          navigateFallback: `${base}index.html`,
           navigateFallbackDenylist: [/^\/api\//],
           runtimeCaching: [
             {
@@ -87,6 +102,20 @@ export default defineConfig(() => {
           type: 'module',
         },
       }),
+      // GitHub Pages has no server routes, so receipt links (/b and /k) get their own page
+      {
+        name: 'pages-receipt-routes',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error || !isPages) {
+            return;
+          }
+          const index = path.resolve(__dirname, 'dist/index.html');
+          for (const name of ['b.html', 'k.html', '404.html']) {
+            fs.copyFileSync(index, path.resolve(__dirname, 'dist', name));
+          }
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
