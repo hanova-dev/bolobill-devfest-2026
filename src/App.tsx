@@ -83,6 +83,7 @@ import { ParchiBillView } from "./components/ParchiBillView";
 import { ItemsCatalogueView } from "./components/ItemsCatalogueView";
 import { KhataView } from "./components/KhataView";
 import { TodayView } from "./components/TodayView";
+import { appPathname } from "./lib/runtime";
 import { DesktopGuidePanel } from "./components/DesktopGuidePanel";
 import { SetupWizard } from "./components/SetupWizard";
 import { SettingsView } from "./components/SettingsView";
@@ -92,7 +93,7 @@ import { BarcodeScannerModal } from "./components/BarcodeScannerModal";
 import { OnlinePaymentModal } from "./components/OnlinePaymentModal";
 
 export default function App() {
-  const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const pathname = typeof window !== "undefined" ? appPathname() : "/";
   const isPublicBillRoute = pathname === "/b" || pathname.startsWith("/b/");
   const isPublicKhataRoute = pathname === "/k" || pathname.startsWith("/k/");
 
@@ -111,7 +112,7 @@ export default function App() {
         khata={khata}
         lang={bill?.lang ?? khata?.lang ?? fallbackLang}
         onGoHome={() => {
-          window.location.href = "/";
+          window.location.href = import.meta.env.BASE_URL;
         }}
       />
     );
