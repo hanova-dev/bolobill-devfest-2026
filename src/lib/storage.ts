@@ -1042,6 +1042,10 @@ export function triggerFileDownload(
   filename: string,
   mimeType: string
 ) {
+  if (window.bolobillNative) {
+    void window.bolobillNative.saveText(filename, content);
+    return;
+  }
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
