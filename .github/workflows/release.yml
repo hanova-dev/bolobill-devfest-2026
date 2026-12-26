@@ -84,6 +84,8 @@ jobs:
   smoke-test:
     needs: android
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -117,6 +119,16 @@ jobs:
             screen-*.png
             logcat.txt
             emulator.log
+      - name: Keep the screenshots on the "phone-screens" branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan phone-screens
+          git rm -rfq --cached .
+          git add -f screen-*.png logcat.txt
+          git commit -qm "Screens from the phone test of $GITHUB_SHA"
+          git push -qf origin phone-screens
 
   release:
     needs: smoke-test
@@ -140,5 +152,5 @@ jobs:
             echo "$VERSION is already released; raise the version in package.json to release again."
             exit 0
           fi
-          gh release create "$VERSION" BoloBill.apk screen-*.png \
+          gh release create "$VERSION" BoloBill.apk screen-1-setup.png screen-2-bill.png \
             --target "$GITHUB_SHA" --title "BoloBill $VERSION" --notes-file RELEASE_NOTES.md
