@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BoloBill">
+  <rect width="512" height="512" rx="112" fill="#14452F"/>
+  <path d="M128 100 Q128 80 148 80 H364 Q384 80 384 100 V408 L358 388 L332 408 L306 388 L280 408 L256 388 L230 408 L204 388 L178 408 L152 388 L128 408 Z" fill="#FFFCF5"/>
+  <line x1="168" y1="128" x2="344" y2="128" stroke="#DDD4C0" stroke-width="10" stroke-linecap="round"/>
+  <rect x="218" y="158" width="76" height="114" rx="38" fill="#14452F"/>
+  <line x1="238" y1="194" x2="274" y2="194" stroke="#F7F2E7" stroke-width="8" stroke-linecap="round"/>
+  <line x1="238" y1="216" x2="274" y2="216" stroke="#F7F2E7" stroke-width="8" stroke-linecap="round"/>
+  <path d="M196 232 A60 60 0 0 0 316 232" fill="none" stroke="#D9822B" stroke-width="16" stroke-linecap="round"/>
+  <line x1="256" y1="292" x2="256" y2="322" stroke="#D9822B" stroke-width="16" stroke-linecap="round"/>
+  <line x1="220" y1="324" x2="292" y2="324" stroke="#D9822B" stroke-width="16" stroke-linecap="round"/>
+  <line x1="168" y1="354" x2="288" y2="354" stroke="#DDD4C0" stroke-width="10" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,290 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #F7F2E7;
+  --color-cream-deep: #EFE8D8;
+  --color-parchi: #FFFCF5;
+  --color-bottle: #14452F;
+  --color-bottle-hover: #0E3322;
+  --color-bottle-soft: #E6EFEA;
+  --color-marigold: #D9822B;
+  --color-marigold-ink: #9A4D09;
+  --color-marigold-soft: #FBF1E3;
+  --color-ink: #1E1C17;
+  --color-ink-muted: #5C5549;
+  --color-rule: #DDD4C0;
+  --color-rule-strong: #C9BDAA;
+  --color-danger: #B42318;
+  --color-danger-soft: #FDECEB;
+  --color-amber-bg: #FEF3C7;
+  --color-amber-border: #D97706;
+  --color-amber-ink: #78350F;
+
+  --font-urdu-heading: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --font-urdu-body: "Noto Naskh Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-latin: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-urdu-body);
+    line-height: 1.55;
+    letter-spacing: 0;
+    overflow-x: hidden;
+  }
+
+  html[dir="rtl"] *,
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] p,
+  html[dir="rtl"] span,
+  html[dir="rtl"] button,
+  html[dir="rtl"] input,
+  html[dir="rtl"] textarea {
+    letter-spacing: 0 !important;
+  }
+
+  html[dir="ltr"] body {
+    font-family: var(--font-latin);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--color-marigold);
+    outline-offset: 2px;
+  }
+}
+
+/* Nastaliq headings need generous line-height and strictly zero letter-spacing */
+.font-urdu-display {
+  font-family: var(--font-urdu-heading);
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+html[dir="ltr"] .font-urdu-display {
+  font-family: var(--font-latin);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.font-digits {
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Authentic perforated paper parchi edges using crisp inline SVG data URI */
+.parchi-edge-top,
+.parchi-edge-bottom {
+  height: 12px;
+  width: 100%;
+  background-repeat: repeat-x;
+  background-size: 20px 12px;
+}
+
+.parchi-edge-top {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 12 L10 1 L20 12 Z' fill='%23FFFCF5'/%3E%3Cpath d='M0 12 L10 1 L20 12' fill='none' stroke='%23C9BDAA' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.parchi-edge-bottom {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 0 L10 11 L20 0 Z' fill='%23FFFCF5'/%3E%3Cpath d='M0 0 L10 11 L20 0' fill='none' stroke='%23C9BDAA' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle tactile recording pulse ring (compositor-only) */
+@keyframes recording-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+.animate-recording-ring {
+  animation: recording-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Receipt line prints onto the paper parchi smoothly (60fps transform+opacity) */
+@keyframes print-line {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(1px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-print-line {
+  animation: print-line 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Subtle pop-in for receipt action chips */
+@keyframes chip-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-chip-in {
+  animation: chip-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Gentle breathing ring for Munshi thinking state */
+@keyframes orb-think {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.72;
+  }
+}
+
+.animate-orb-think {
+  animation: orb-think 1.3s ease-in-out infinite;
+}
+
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(0%);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translateY(280px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 0.95;
+  }
+}
+
+.animate-scan-sweep {
+  animation: scan-sweep 2.1s ease-in-out infinite;
+}
+
+/* Subtle horizontal scrollbar hiding for quick chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Keep number inputs clean */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* 58mm Thermal Printer Receipt Stylesheet */
+@media print {
+  @page {
+    size: 58mm auto;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  header,
+  nav,
+  aside {
+    display: none !important;
+  }
+
+  .thermal-print-root {
+    position: static !important;
+    inset: auto !important;
+    width: 58mm !important;
+    max-width: 58mm !important;
+    margin: 0 !important;
+    padding: 2mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  .thermal-print-root * {
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .thermal-print-qr {
+    width: 44mm !important;
+    height: 44mm !important;
+    margin: 2mm auto !important;
+    display: block !important;
+  }
+}
+

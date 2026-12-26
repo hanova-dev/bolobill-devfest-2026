@@ -1,0 +1,758 @@
+import type {
+  BillCalculation,
+  BillDraft,
+  Customer,
+  Language,
+  SavedBill,
+} from "../types";
+import {
+  calculateBill,
+  formatMoney,
+  formatRateFormula,
+  sanitizePhoneForWhatsApp,
+} from "./billMath";
+import { numberToHindiWords } from "./hindiSpeech";
+
+export const COPY = {
+  ur: {
+    brand: "بولو بل",
+    tagline: "بولیے، بل تیار",
+    langToggle: "English",
+    tabBill: "بل",
+    tabItems: "سامان",
+    tabKhata: "کھاتہ",
+    tabToday: "آج",
+    tapToSpeak: "بولنے کے لیے دبائیں",
+    tapToStop: "روکنے کے لیے دبائیں",
+    listening: "سن رہا ہوں...",
+    processing: "بل بن رہا ہے...",
+    processingSub: "بس چند سیکنڈ، پرچی تیار ہو رہی ہے",
+    typeBackupLabel: "یا لکھ کر بل بنائیں",
+    typePlaceholder: "مثال: 2 کلو چینی 150 والی، آدھ پاؤ پتی 2000 کلو...",
+    makeBillBtn: "بل بنائیں",
+    manualBillBtn: "دستی بل بنائیں",
+    heardLabel: "جو سنا گیا:",
+    newBill: "نیا بل",
+    nextCustomer: "اگلا گاہک",
+    parchiTitle: "دکان کی پرچی",
+    totalLabel: "کل رقم",
+    rs: "روپے",
+    sunein: "سنیں",
+    speaking: "پڑھ رہا ہوں...",
+    save: "محفوظ کریں",
+    saved: "محفوظ ہو گیا",
+    saveCash: "نقد محفوظ کریں",
+    cashDoneBtn: "نقد — بل مکمل",
+    onlinePayBtn: "آن لائن ادائیگی",
+    khataOptionalBtn: "کھاتہ / ادھار",
+    shareWhatsApp: "واٹس ایپ",
+    shareBtn: "شیئر کریں",
+    saveImageBtn: "تصویر محفوظ کریں",
+    printBtn: "پرنٹ (58mm)",
+    addToKhata: "کھاتے میں لکھیں",
+    addItem: "نیا سامان شامل کریں",
+    editItem: "تبدیل کریں",
+    doneEditing: "ٹھیک ہے",
+    deleteItem: "ہٹائیں",
+    missingRateBanner: "ریٹ درکار ہے",
+    missingRatePrompt: "براہ کرم ریٹ لکھیں",
+    missingRateSummary: (n: number) => `${n} سامان کا ریٹ لکھنا باقی ہے`,
+    itemNamePlaceholder: "سامان کا نام",
+    qtyLabel: "مقدار",
+    unitLabel: "یونٹ",
+    rateLabel: "ریٹ (روپے)",
+    perUnitLabel: "فی",
+    fixedAmountLabel: "مقررہ رقم",
+    modeRate: "ریٹ سے",
+    modeFixed: "سیدھی رقم",
+    khataBadge: "کھاتہ",
+    cashBadge: "نقد",
+    onlineBadge: "آن لائن",
+    splitBadge: "ملا جلا",
+    khataCustomerLabel: "گاہک کا نام",
+    khataSheetTitle: "کھاتے میں لکھیں",
+    khataPickExisting: "پرانا گاہک چنیں",
+    khataOrNew: "یا نیا نام لکھیں",
+    customerNamePlaceholder: "گاہک کا نام لکھیں",
+    phonePlaceholder: "فون نمبر (اختیاری)",
+    phoneExamplePlaceholder: "مثال: 03001234567",
+    confirmKhataSave: "کھاتے میں محفوظ کریں",
+    confirmSplitSave: "نقد اور کھاتہ محفوظ کریں",
+    cancel: "واپس",
+    retry: "دوبارہ کوشش کریں",
+    savedToCashToast: "نقد بل محفوظ ہو گیا!",
+    savedToOnlineToast: "آن لائن ادائیگی بل محفوظ ہو گیا!",
+    savedToKhataToast: (name: string) => `${name} کے کھاتے میں محفوظ ہو گیا!`,
+    alreadySaved: "یہ بل محفوظ ہو چکا ہے",
+    cashNoteLabel: "نوٹ دیا",
+    changeDueLabel: "واپس بقایا",
+    shortByLabel: "مزید باقی",
+    partPayToggle: "کچھ رقم ابھی نقد ملی؟",
+    cashReceivedNowLabel: "ابھی نقد دیا (روپے)",
+    remainingKhataLabel: "باقی کھاتے میں",
+    rateTapToEdit: "ریٹ تبدیل کرنے کے لیے دبائیں",
+    // Mic plain hints (NOT data)
+    micHints: [
+      "2 کلو چینی 160 والی",
+      "500 کا نوٹ دیا",
+      "بلال نے 500 دے دیے",
+    ],
+    offlineBanner: "آف لائن موڈ — دستی بل، کھاتہ اور QR چلتے رہیں گے",
+    offlineVoiceNote: "آواز کے لیے انٹرنیٹ درکار ہے — دستی بل اور کھاتہ چلتے رہیں گے",
+    // Khata screen
+    khataTitle: "گاہک کھاتہ",
+    totalReceivable: "کل باقی ادھار",
+    customersCount: "گاہک",
+    searchPlaceholder: "گاہک کا نام یا نمبر تلاش کریں...",
+    addCustomer: "نیا گاہک",
+    noCustomersTitle: "ابھی کوئی کھاتہ نہیں ہے",
+    noCustomersSub: "پہلا گاہک شامل کریں یا پرانا رجسٹر اسکین کریں۔",
+    balanceLabel: "باقی",
+    settledLabel: "حساب صاف",
+    paymentReceived: "وصولی لکھیں",
+    whatsappReminder: "واٹس ایپ یاد دہانی",
+    khataQrBtn: "کھاتہ QR",
+    khataQrTitle: "گاہک کھاتہ رسید",
+    khataQrNote: "اس QR میں فون نمبر نہیں ہے۔ اسکین کرنے پر حالیہ بیلنس اور آخری 10 اندراج نظر آئیں گے۔",
+    historyTitle: "لین دین کا حساب",
+    billEntry: "بل کھاتہ",
+    paymentEntry: "رقم وصول",
+    enterAmount: "وصول رقم (روپے)",
+    fullBalance: "پوری رقم",
+    halfBalance: "آدھی رقم",
+    notePlaceholder: "تفصیل (اختیاری)",
+    savePayment: "وصولی محفوظ کریں",
+    paymentSavedToast: "وصولی لکھ لی گئی!",
+    backToList: "سب گاہک",
+    editPhone: "فون نمبر محفوظ کریں",
+    exportCsvBtn: "CSV ڈاؤن لوڈ",
+    // Today screen
+    todayTitle: "آج کا حساب",
+    todaySales: "آج کی کل فروخت",
+    cashSales: "نقد",
+    onlineSales: "آن لائن",
+    khataSales: "ادھار",
+    billsCount: "کل بل",
+    collectedToday: "آج وصولی",
+    topItemsTitle: "زیادہ بکنے والا سامان",
+    todaysBillsTitle: "آج کے بل",
+    noBillsToday: "آج ابھی کوئی بل نہیں بنا",
+    noBillsTodaySub: "آواز یا دستی بٹن سے پہلا بل بنائیں۔",
+    goToBill: "پہلا بل بنائیں",
+    itemsWord: "اشیاء",
+    showQrBtn: "QR رسید",
+    // Receipt modal & public viewer
+    billSavedTitle: "بل محفوظ ہو گیا",
+    scanForReceipt: "کسٹمر کیمرے سے اسکین کر کے ڈیجیٹل رسید دیکھ سکتا ہے",
+    qrShortenedNote: "آسان اسکیننگ کے لیے کچھ سامان کے نام مختصر کیے گئے ہیں",
+    notTaxInvoice: "یہ دکان کی سادہ رسید ہے، ٹیکس انوائس نہیں۔",
+    copiedToast: "لنک کاپی ہو گیا!",
+    invalidQrTitle: "رسید نہیں کھلی",
+    invalidQrSub: "یہ QR لنک ادھورا یا خراب ہے۔ براہ کرم دکاندار سے دوبارہ اسکین کریں۔",
+    // Online Payment modal
+    onlinePayTitle: "آن لائن ادائیگی",
+    onlinePayAmountLabel: "ادا کرنے کی رقم",
+    onlinePayManualNote: "رقم موصول ہونے کی تصدیق خود کریں — یہ ایپ خودکار تصدیق نہیں کرتی۔",
+    onlinePayConfirmBtn: "رقم موصول ہو گئی — بل مکمل",
+    onlinePayNotSetup: "ابھی کوئی Easypaisa / JazzCash / بینک QR محفوظ نہیں۔",
+    openSettingsBtn: "سیٹنگز کھولیں",
+    copyBtn: "کاپی",
+    // First-run setup
+    setupTitle: "خوش آمدید — دکان کی تفصیل",
+    setupSub: "20 سیکنڈ میں تیار کریں۔ سب اختیاری ہے، بعد میں بھی بدل سکتے ہیں۔",
+    setupShopName: "دکان کا نام",
+    setupShopNamePlaceholder: "مثلاً: حافظ کریانہ اسٹور",
+    setupShopPhone: "دکان کا فون نمبر (اختیاری)",
+    setupPaymentQr: "آن لائن ادائیگی QR یا اکاؤنٹ (اختیاری)",
+    setupUploadQr: "اپنا Easypaisa / JazzCash / Raast QR لگائیں",
+    setupStartBtn: "شروع کریں",
+    setupSkipBtn: "چھوڑیں، ابھی شروع کریں",
+    // Settings
+    settingsTitle: "سیٹنگز",
+    settingsShopSection: "دکان کی معلومات",
+    settingsPaymentSection: "آن لائن ادائیگی (QR / اکاؤنٹ)",
+    providerLabel: "سروس (Easypaisa / JazzCash / Raast / بینک)",
+    accountTitleLabel: "اکاؤنٹ ٹائٹل",
+    accountNumberLabel: "اکاؤنٹ / موبائل نمبر",
+    removeQrBtn: "QR ہٹائیں",
+    saveSettingsBtn: "محفوظ کریں",
+    settingsSavedToast: "سیٹنگز محفوظ ہو گئیں!",
+    settingsLanguageSection: "زبان",
+    settingsVoiceSection: "منشی کی آواز",
+    voiceRepliesLabel: "بول کر جواب دیں",
+    voiceRepliesSub: "بل بننے یا محفوظ ہونے پر آواز میں کل رقم اور بقایا سنائے",
+    voiceOnLabel: "چالو",
+    voiceOffLabel: "بند",
+    settingsBackupSection: "ڈیٹا محفوظ کریں (بیک اپ)",
+    backupDownloadBtn: "بیک اپ ڈاؤن لوڈ کریں",
+    backupRestoreBtn: "بیک اپ واپس لائیں",
+    backupReminderBanner: "7 دن سے بیک اپ نہیں لیا گیا — محفوظ کرنے کے لیے دبائیں",
+    backupLastLabel: "آخری بیک اپ:",
+    backupNever: "ابھی تک نہیں لیا",
+    backupPreviewTitle: "بحالی کی تصدیق",
+    backupPreviewWarn: "موجودہ ڈیٹا اس بیک اپ سے بدل جائے گا۔",
+    backupConfirmRestore: "ہاں، ڈیٹا واپس لائیں",
+    backupRestoredToast: "بیک اپ کامیابی سے بحال ہو گیا!",
+    settingsExportSection: "CSV رپورٹ",
+    exportTodayCsv: "آج کے بل (CSV)",
+    exportKhataCsv: "کھاتہ لسٹ (CSV)",
+    settingsInstallSection: "فون پر انسٹال کریں",
+    installAppBtn: "ایپ انسٹال کریں",
+    iosInstallHint: "آئی فون پر: Safari میں Share دبائیں اور Add to Home Screen چنیں۔",
+    settingsDangerSection: "خطرناک عمل",
+    deleteAllBtn: "سارا ڈیٹا حذف کریں",
+    deleteAllPrompt: "تصدیق کے لیے نیچے DELETE یا حذف لکھیں:",
+    deleteAllConfirmBtn: "ہمیشہ کے لیے حذف کریں",
+    // Desktop panel
+    howItWorksTitle: "یہ کیسے کام کرتا ہے؟",
+    step1Title: "1. اپنا سامان ایک بار ڈالیں",
+    step1Desc: "آواز، بارکوڈ، ریٹ لسٹ تصویر یا ہاتھ سے اپنی دکان کا سامان محفوظ کریں۔",
+    step2Title: "2. بس بول دیں کیا بکا",
+    step2Desc: "صرف سامان اور مقدار بولیں — ریٹ خود لگ جائیں گے اور بل تیار ہو جائے گا۔",
+    step3Title: "3. نقد لیں اور QR دکھائیں",
+    step3Desc: "ایک ٹیپ میں نقد بل مکمل کریں، گاہک کو QR رسید دکھائیں یا پرنٹ اور واٹس ایپ کریں۔",
+    desktopHint: "آپ کی تمام معلومات اسی فون یا براؤزر میں محفوظ رہتی ہیں۔",
+    shopNameLabel: "دکان کا نام",
+    deleteBill: "بل حذف کریں",
+    confirmDeleteBill: "کیا واقعی حذف کریں؟",
+    // Munshi Live
+    munshiTitle: "منشی",
+    munshiSubtitle: "آواز سے لائیو بل اور کھاتہ",
+    munshiStart: "منشی سے بات کریں",
+    munshiConnecting: "منشی جڑ رہا ہے...",
+    munshiListening: "سن رہا ہوں...",
+    munshiThinking: "سوچ رہا ہوں...",
+    munshiSpeaking: "بول رہا ہوں...",
+    munshiMuted: "مائیک بند ہے",
+    munshiMute: "خاموش",
+    munshiUnmute: "آواز کھولیں",
+    munshiEnd: "ختم کریں",
+    munshiUndo: "واپس",
+    munshiUndone: "آخری عمل واپس ہو گیا",
+    munshiEmptyParchi: "سامان بولیں — پرچی یہاں چھپتی جائے گی",
+    munshiFallbackNotice: "لائیو رابطہ نہ ہو سکا، ریکارڈ کر کے بھیجنے والا موڈ چالو ہے",
+    munshiSessionWarn: "لائیو بات میں 30 سیکنڈ باقی ہیں",
+    munshiSessionEnded: "5 منٹ مکمل — لائیو سیشن ختم ہو گیا",
+    munshiHiddenEnded: "ٹیب 60 سیکنڈ بند رہا، اس لیے سیشن ختم کر دیا گیا",
+    munshiClassicMode: "پرانا ریکارڈ موڈ",
+    munshiLiveMode: "لائیو منشی",
+    munshiAskPlaceholder: "منشی سے پوچھیں یا آرڈر لکھیں...",
+    munshiSend: "بھیجیں",
+    // Register Scan
+    scanCardTitle: "پرانا رجسٹر اسکین کریں",
+    scanCardSub: "ہاتھ سے لکھے کھاتے کی تصویر لیں — نام اور باقی رقم خود نکلیں گے",
+    scanTakePhoto: "تصویر لیں",
+    scanUploadPhoto: "گیلری سے چنیں",
+    scanScanning: "رجسٹر پڑھا جا رہا ہے...",
+    scanScanningSub: "نام، رقم اور فون نمبر تلاش ہو رہے ہیں",
+    scanReviewTitle: "تصدیق کریں",
+    scanReviewSub: "کوئی چیز محفوظ نہیں ہوئی۔ چیک کر کے شامل کریں۔",
+    scanUnclearBadge: "چیک کریں",
+    scanUnclearHint: "رقم واضح نہیں — خود لکھیں",
+    scanDuplicateFound: (name: string, bal: string) =>
+      `پہلے سے موجود: ${name} (Rs ${bal})`,
+    scanMerge: "ملا دیں",
+    scanSeparate: "الگ رکھیں",
+    scanChooseMergePrompt: "ملائیں یا الگ رکھیں خود منتخب کریں",
+    scanImportAll: (n: number) => `${n} کھاتے شامل کریں`,
+    scanImportedToast: (n: number) => `${n} گاہک کھاتے میں شامل ہو گئے`,
+    scanNoRows: "کوئی صاف کھاتہ نہیں ملا۔ بہتر روشنی میں دوبارہ تصویر لیں۔",
+    scanCheckMissing: "شامل کرنے سے پہلے خالی رقم خود لکھیں یا لائن ہٹا دیں",
+    scanNamePlaceholder: "گاہک کا نام",
+    scanBalancePlaceholder: "رقم لکھیں",
+    // Unified Voice & Billing v2
+    voiceCalibrating: "مائیک تیار ہو رہا ہے...",
+    voiceSending: "سمجھ رہا ہوں...",
+    voiceLowVolume: "آواز بہت ہلکی آئی — فون تھوڑا قریب کر کے بولیں",
+    voiceResendBtn: "دوبارہ بھیجیں",
+    handsFreeLabel: "مسلسل سنیں (Hands-free)",
+    handsFreeOn: "مسلسل سننا چالو — بس کہہ کر روکیں",
+    yesBtn: "ہاں",
+    noBtn: "نہیں",
+    updateRateForeverBtn: "ریٹ ہمیشہ کے لیے بدلیں",
+    rateForeverUpdated: "دکان کی لسٹ میں ریٹ اپڈیٹ ہو گیا",
+    saveToItemsBtn: "میرا سامان میں محفوظ کریں",
+    savedToItemsToast: "میرا سامان میں محفوظ ہو گیا",
+    itemUnclearBadge: "چیک کریں",
+    amountSaleLabel: "رقم سے",
+    quickTilesTitle: "زیادہ بکنے والا سامان",
+    scanBarcodeBtn: "بارکوڈ",
+    // My Items Catalogue Tab
+    itemsTitle: "میرا سامان",
+    itemsEmptyTitle: "ابھی کوئی سامان محفوظ نہیں",
+    itemsEmptySub: "آواز، بارکوڈ، ریٹ لسٹ تصویر یا ہاتھ سے اپنی دکان کا سامان ڈالیں۔",
+    itemsSearchPlaceholder: "سامان تلاش کریں...",
+    todaysRatesTab: "آج کے ریٹ",
+    allItemsTab: "تمام سامان",
+    addVoiceBulkBtn: "آواز سے ڈالیں",
+    addBarcodeBtn: "بارکوڈ اسکین",
+    addRatePhotoBtn: "ریٹ لسٹ تصویر",
+    addManualBtn: "ہاتھ سے ڈالیں",
+    manualStayOpenHint: "محفوظ کر کے اگلا سامان فوراً لکھیں",
+    productNameUrLabel: "سامان کا نام (اردو)",
+    productAliasLabel: "انگلش / رومن نام (اختیاری)",
+    productPriceLabel: "ریٹ (روپے)",
+    productUnitLabel: "یونٹ",
+    customUnitPlaceholder: "مثلاً: ڈبہ / بوتل",
+    addSaveNextBtn: "محفوظ کریں اور اگلا",
+    rateVoiceHint: "مثال: چینی اب 155",
+    barcodePromptTitle: "بارکوڈ اسکین ہوا",
+    barcodeNotFound: "یہ بارکوڈ لسٹ میں نہیں — نام اور قیمت لکھ کر محفوظ کریں",
+    barcodeLookingUp: "نام تلاش ہو رہا ہے...",
+    barcodeSaveAndContinue: "محفوظ کریں اور اگلا اسکین کریں",
+    barcodeAddedToBill: "بل میں شامل ہو گیا",
+    duplicateWarn: (name: string, price: string) =>
+      `پہلے سے موجود: ${name} (Rs ${price})`,
+    dupReplace: "ریٹ بدلیں",
+    dupSeparate: "الگ رکھیں",
+    reviewProductsTitle: "سامان کی تصدیق کریں",
+    reviewSaveAllBtn: (n: number) => `سب محفوظ کریں (${n})`,
+    reviewNewBadge: "نیا",
+    reviewPriceChangedBadge: "ریٹ تبدیل",
+    reviewUnchangedBadge: "موجودہ",
+    reviewChooseDupHint: "موجودہ سامان کے لیے 'ریٹ بدلیں' یا 'الگ رکھیں' چنیں",
+    reviewEmptyPriceHint: "قیمت لکھیں یا لائن ہٹا دیں",
+    reviewFoundBanner: (n: number) => `${n} سامان ملے — چیک کر کے محفوظ کریں`,
+    reviewAllSavedToast: (n: number) => `${n} سامان محفوظ ہو گئے`,
+    reviewNoItemsHeard: "کوئی واضح سامان نہیں ملا۔ دوبارہ بولیں۔",
+    reviewNoSpeechHeard: "آواز صاف سنائی نہیں دی — فون قریب کر کے دوبارہ بولیں۔",
+    setupStep2Title: "اپنی دکان کا سامان ڈالیں",
+    setupStep2Sub: "پہلے سامان کے ریٹ ڈال لیں تو بل صرف نام بولنے سے بن جایا کرے گا۔",
+    setupAddItemsNow: "ابھی ڈالیں",
+    setupLater: "بعد میں",
+  },
+  en: {
+    brand: "BoloBill",
+    tagline: "Boliye, bill tayyar",
+    langToggle: "اردو",
+    tabBill: "Bill",
+    tabItems: "Items",
+    tabKhata: "Khata",
+    tabToday: "Today",
+    tapToSpeak: "Tap to speak",
+    tapToStop: "Tap to stop",
+    listening: "Listening...",
+    processing: "Making bill...",
+    processingSub: "Preparing your paper parchi",
+    typeBackupLabel: "Or type the order",
+    typePlaceholder: "Type items and rates...",
+    makeBillBtn: "Make Bill",
+    manualBillBtn: "Manual bill",
+    heardLabel: "Heard:",
+    newBill: "New Bill",
+    nextCustomer: "Next Customer",
+    parchiTitle: "Shop Parchi",
+    totalLabel: "Total",
+    rs: "Rs",
+    sunein: "Sunein",
+    speaking: "Reading...",
+    save: "Save",
+    saved: "Saved",
+    saveCash: "Save Cash",
+    cashDoneBtn: "Cash — Done",
+    onlinePayBtn: "Online Pay",
+    khataOptionalBtn: "Khata / Credit",
+    shareWhatsApp: "WhatsApp",
+    shareBtn: "Share",
+    saveImageBtn: "Save Image",
+    printBtn: "Print (58mm)",
+    addToKhata: "Add to Khata",
+    addItem: "Add Item",
+    editItem: "Edit",
+    doneEditing: "Done",
+    deleteItem: "Delete",
+    missingRateBanner: "Rate needed",
+    missingRatePrompt: "Please enter the rate",
+    missingRateSummary: (n: number) => `${n} item${n === 1 ? "" : "s"} need a rate`,
+    itemNamePlaceholder: "Item name",
+    qtyLabel: "Qty",
+    unitLabel: "Unit",
+    rateLabel: "Rate (Rs)",
+    perUnitLabel: "Per",
+    fixedAmountLabel: "Fixed Rs",
+    modeRate: "By rate",
+    modeFixed: "Fixed Rs",
+    khataBadge: "Khata",
+    cashBadge: "Cash",
+    onlineBadge: "Online",
+    splitBadge: "Split",
+    khataCustomerLabel: "Customer",
+    khataSheetTitle: "Add to Khata",
+    khataPickExisting: "Pick existing customer",
+    khataOrNew: "Or type a new name",
+    customerNamePlaceholder: "Customer name",
+    phonePlaceholder: "Phone (optional)",
+    phoneExamplePlaceholder: "e.g. 03001234567",
+    confirmKhataSave: "Save to Khata",
+    confirmSplitSave: "Save Cash & Khata",
+    cancel: "Back",
+    retry: "Try again",
+    savedToCashToast: "Cash bill saved!",
+    savedToOnlineToast: "Online payment bill saved!",
+    savedToKhataToast: (name: string) => `Saved to ${name}'s khata!`,
+    alreadySaved: "This bill is already saved",
+    cashNoteLabel: "Cash note",
+    changeDueLabel: "Change due",
+    shortByLabel: "Short by",
+    partPayToggle: "Part payment received now?",
+    cashReceivedNowLabel: "Cash received now (Rs)",
+    remainingKhataLabel: "Remaining to khata",
+    rateTapToEdit: "Tap to change rate",
+    micHints: [
+      "2 kg sugar at 160",
+      "Received 500 note",
+      "Bilal paid 500",
+    ],
+    offlineBanner: "Offline mode — manual bills, khata & QR still work",
+    offlineVoiceNote: "Voice needs internet — manual billing & khata still work",
+    // Khata screen
+    khataTitle: "Customer Khata",
+    totalReceivable: "Total Receivable",
+    customersCount: "Customers",
+    searchPlaceholder: "Search customer name or phone...",
+    addCustomer: "Add Customer",
+    noCustomersTitle: "No khata accounts yet",
+    noCustomersSub: "Add your first customer or scan an old register.",
+    balanceLabel: "Balance",
+    settledLabel: "Settled",
+    paymentReceived: "Payment Received",
+    whatsappReminder: "WhatsApp Reminder",
+    khataQrBtn: "Khata QR",
+    khataQrTitle: "Khata Statement QR",
+    khataQrNote: "No phone number is stored in this QR. Scanning shows current balance and last 10 entries.",
+    historyTitle: "Ledger History",
+    billEntry: "Khata Bill",
+    paymentEntry: "Payment Received",
+    enterAmount: "Amount received (Rs)",
+    fullBalance: "Full balance",
+    halfBalance: "Half",
+    notePlaceholder: "Note (optional)",
+    savePayment: "Save Payment",
+    paymentSavedToast: "Payment recorded!",
+    backToList: "All customers",
+    editPhone: "Save phone",
+    exportCsvBtn: "Export CSV",
+    // Today screen
+    todayTitle: "Today's Summary",
+    todaySales: "Total Sales Today",
+    cashSales: "Cash",
+    onlineSales: "Online",
+    khataSales: "Khata",
+    billsCount: "Bills",
+    collectedToday: "Collected Today",
+    topItemsTitle: "Top Items",
+    todaysBillsTitle: "Today's Bills",
+    noBillsToday: "No bills saved today yet",
+    noBillsTodaySub: "Create your first bill by voice or manually.",
+    goToBill: "Create First Bill",
+    itemsWord: "items",
+    showQrBtn: "QR Receipt",
+    // Receipt modal & public viewer
+    billSavedTitle: "Bill Saved",
+    scanForReceipt: "Customer can scan with any phone camera to view receipt",
+    qrShortenedNote: "Some item names were shortened to keep the QR easy to scan",
+    notTaxInvoice: "This is a shop receipt, not a tax invoice.",
+    copiedToast: "Link copied!",
+    invalidQrTitle: "Could not open receipt",
+    invalidQrSub: "This QR link is incomplete or damaged. Please ask the shopkeeper to show it again.",
+    // Online Payment modal
+    onlinePayTitle: "Online Payment",
+    onlinePayAmountLabel: "Amount to pay",
+    onlinePayManualNote: "Confirm payment manually after checking your account — payments are never verified automatically.",
+    onlinePayConfirmBtn: "Payment received — Complete bill",
+    onlinePayNotSetup: "No Easypaisa / JazzCash / bank QR is saved yet.",
+    openSettingsBtn: "Open Settings",
+    copyBtn: "Copy",
+    // First-run setup
+    setupTitle: "Welcome — Quick Shop Setup",
+    setupSub: "Takes 20 seconds. Everything is optional and editable later.",
+    setupShopName: "Shop name",
+    setupShopNamePlaceholder: "e.g. Hafiz Kiryana Store",
+    setupShopPhone: "Shop phone (optional)",
+    setupPaymentQr: "Online payment QR or account (optional)",
+    setupUploadQr: "Upload your Easypaisa / JazzCash / Raast QR",
+    setupStartBtn: "Start Billing",
+    setupSkipBtn: "Skip, start now",
+    // Settings
+    settingsTitle: "Settings",
+    settingsShopSection: "Shop Info",
+    settingsPaymentSection: "Online Payment (QR / Account)",
+    providerLabel: "Provider (Easypaisa / JazzCash / Raast / Bank)",
+    accountTitleLabel: "Account title",
+    accountNumberLabel: "Account / phone number",
+    removeQrBtn: "Remove QR",
+    saveSettingsBtn: "Save Settings",
+    settingsSavedToast: "Settings saved!",
+    settingsLanguageSection: "Language",
+    settingsVoiceSection: "Munshi Voice Replies",
+    voiceRepliesLabel: "Spoken replies",
+    voiceRepliesSub: "Speak the bill total, change due, or confirmation out loud",
+    voiceOnLabel: "On",
+    voiceOffLabel: "Off",
+    settingsBackupSection: "Backup & Safety",
+    backupDownloadBtn: "Download Backup",
+    backupRestoreBtn: "Restore Backup",
+    backupReminderBanner: "No backup in 7 days — tap to save a backup",
+    backupLastLabel: "Last backup:",
+    backupNever: "Never",
+    backupPreviewTitle: "Confirm Restore",
+    backupPreviewWarn: "Current data will be replaced with this backup.",
+    backupConfirmRestore: "Replace & Restore",
+    backupRestoredToast: "Backup restored!",
+    settingsExportSection: "CSV Export",
+    exportTodayCsv: "Today's Bills (CSV)",
+    exportKhataCsv: "Khata List (CSV)",
+    settingsInstallSection: "Install App",
+    installAppBtn: "Install BoloBill",
+    iosInstallHint: "On iPhone: tap Share in Safari, then Add to Home Screen.",
+    settingsDangerSection: "Danger Zone",
+    deleteAllBtn: "Delete All Data",
+    deleteAllPrompt: "Type DELETE (or حذف) below to confirm:",
+    deleteAllConfirmBtn: "Delete Forever",
+    // Desktop panel
+    howItWorksTitle: "How it works",
+    step1Title: "1. Add your items once",
+    step1Desc: "Save your shop items by voice, barcode scan, rate list photo, or by hand.",
+    step2Title: "2. Just speak what was sold",
+    step2Desc: "Say the items and quantities — saved rates fill in and the bill builds automatically.",
+    step3Title: "3. Take cash and show the QR",
+    step3Desc: "Complete cash bills in one tap, then show the scannable QR receipt, print, or WhatsApp.",
+    desktopHint: "All bills and khata records are stored privately on this device.",
+    shopNameLabel: "Shop name",
+    deleteBill: "Delete bill",
+    confirmDeleteBill: "Confirm delete?",
+    // Munshi Live
+    munshiTitle: "Munshi",
+    munshiSubtitle: "Live voice billing & khata assistant",
+    munshiStart: "Talk to Munshi",
+    munshiConnecting: "Connecting Munshi...",
+    munshiListening: "Listening...",
+    munshiThinking: "Thinking...",
+    munshiSpeaking: "Speaking...",
+    munshiMuted: "Mic muted",
+    munshiMute: "Mute",
+    munshiUnmute: "Unmute",
+    munshiEnd: "End",
+    munshiUndo: "Undo",
+    munshiUndone: "Last action undone",
+    munshiEmptyParchi: "Start speaking — items print here live",
+    munshiFallbackNotice: "Live connection unavailable — switched to record-and-send mode",
+    munshiSessionWarn: "30 seconds left in this live session",
+    munshiSessionEnded: "5-minute limit reached — live session ended",
+    munshiHiddenEnded: "Tab was hidden for 60 seconds — session ended",
+    munshiClassicMode: "Record mode",
+    munshiLiveMode: "Live Munshi",
+    munshiAskPlaceholder: "Ask Munshi or type an order...",
+    munshiSend: "Send",
+    // Register Scan
+    scanCardTitle: "Scan Old Register",
+    scanCardSub: "Photo of a handwritten khata page — extract names and balances",
+    scanTakePhoto: "Take Photo",
+    scanUploadPhoto: "Upload Photo",
+    scanScanning: "Scanning register page...",
+    scanScanningSub: "Finding names, balances, and phone numbers",
+    scanReviewTitle: "Review & Confirm",
+    scanReviewSub: "Nothing is saved yet. Check highlighted rows before importing.",
+    scanUnclearBadge: "Check",
+    scanUnclearHint: "Amount unclear — please enter",
+    scanDuplicateFound: (name: string, bal: string) =>
+      `Matches existing: ${name} (Rs ${bal})`,
+    scanMerge: "Merge",
+    scanSeparate: "Keep separate",
+    scanChooseMergePrompt: "Choose Merge or Keep separate before importing",
+    scanImportAll: (n: number) => `Import ${n} account${n === 1 ? "" : "s"}`,
+    scanImportedToast: (n: number) =>
+      `${n} account${n === 1 ? "" : "s"} imported to khata`,
+    scanNoRows: "No readable rows found. Retake photo in brighter light.",
+    scanCheckMissing: "Enter missing amount(s) or uncheck those rows to import",
+    scanNamePlaceholder: "Customer name",
+    scanBalancePlaceholder: "Enter amount",
+    // Unified Voice & Billing v2
+    voiceCalibrating: "Preparing mic...",
+    voiceSending: "Understanding...",
+    voiceLowVolume: "Voice was very quiet — hold phone a bit closer",
+    voiceResendBtn: "Resend",
+    handsFreeLabel: "Hands-free",
+    handsFreeOn: "Hands-free active — say bas to stop",
+    yesBtn: "Yes",
+    noBtn: "No",
+    updateRateForeverBtn: "Update rate permanently",
+    rateForeverUpdated: "Catalogue rate updated",
+    saveToItemsBtn: "Save to My Items",
+    savedToItemsToast: "Saved to My Items",
+    itemUnclearBadge: "Check",
+    amountSaleLabel: "By Rs",
+    quickTilesTitle: "Most Sold Items",
+    scanBarcodeBtn: "Barcode",
+    // My Items Catalogue Tab
+    itemsTitle: "My Items",
+    itemsEmptyTitle: "No items saved yet",
+    itemsEmptySub: "Add items by voice, barcode scan, rate list photo, or by hand.",
+    itemsSearchPlaceholder: "Search items...",
+    todaysRatesTab: "Today's Rates",
+    allItemsTab: "All Items",
+    addVoiceBulkBtn: "Add by Voice",
+    addBarcodeBtn: "Scan Barcode",
+    addRatePhotoBtn: "Rate List Photo",
+    addManualBtn: "Add by Hand",
+    manualStayOpenHint: "Form stays open for the next item",
+    productNameUrLabel: "Item name (Urdu)",
+    productAliasLabel: "English / Roman alias (optional)",
+    productPriceLabel: "Price (Rs)",
+    productUnitLabel: "Unit",
+    customUnitPlaceholder: "e.g. box / bottle",
+    addSaveNextBtn: "Save & Next",
+    rateVoiceHint: "e.g. sugar is now 155",
+    barcodePromptTitle: "Barcode scanned",
+    barcodeNotFound: "New barcode — enter name and price to save",
+    barcodeLookingUp: "Looking up item name...",
+    barcodeSaveAndContinue: "Save & Keep Scanning",
+    barcodeAddedToBill: "Added to bill",
+    duplicateWarn: (name: string, price: string) =>
+      `Matches existing: ${name} (Rs ${price})`,
+    dupReplace: "Update rate",
+    dupSeparate: "Keep separate",
+    reviewProductsTitle: "Review Items",
+    reviewSaveAllBtn: (n: number) => `Save all (${n})`,
+    reviewNewBadge: "New",
+    reviewPriceChangedBadge: "Price changed",
+    reviewUnchangedBadge: "Unchanged",
+    reviewChooseDupHint: "Choose 'Update rate' or 'Keep separate' for matched items",
+    reviewEmptyPriceHint: "Enter a price or remove the row",
+    reviewFoundBanner: (n: number) => `${n} item${n === 1 ? "" : "s"} found — check and save`,
+    reviewAllSavedToast: (n: number) => `${n} item${n === 1 ? "" : "s"} saved`,
+    reviewNoItemsHeard: "No clear items found. Please speak again.",
+    reviewNoSpeechHeard: "No speech detected — hold the phone closer and try again.",
+    setupStep2Title: "Add your shop items",
+    setupStep2Sub: "Save item prices once so bills fill automatically when you speak.",
+    setupAddItemsNow: "Add now",
+    setupLater: "Later",
+  },
+} as const;
+
+export function formatWhatsAppBillUrl(
+  draft: BillDraft | SavedBill,
+  calc: BillCalculation,
+  shopName: string,
+  customerPhone?: string,
+  qrUrl?: string
+): string {
+  const isDraft = "draftId" in draft;
+  const customerName = draft.customerName?.trim() || "";
+  const isKhata = isDraft ? draft.isKhata : draft.paymentType === "khata";
+  const isOnline = !isDraft && draft.paymentType === "online";
+  const isSplit = !isDraft && draft.paymentType === "split";
+  const dateObj = isDraft ? new Date() : new Date(draft.createdAt);
+  const dateStr = dateObj.toLocaleDateString("en-PK", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  const lines: string[] = [];
+  lines.push(`*${shopName || "بولو بل"}*`);
+  lines.push(`تاریخ: ${dateStr}`);
+  if (customerName) {
+    const tag = isSplit
+      ? "(ملا جلا)"
+      : isOnline
+        ? "(آن لائن)"
+        : isKhata
+          ? "(کھاتہ)"
+          : "(نقد)";
+    lines.push(`گاہک: ${customerName} ${tag}`);
+  }
+  lines.push("————————————");
+
+  for (const line of calc.lines) {
+    const name = line.item.nameUrdu || line.item.nameEnglish;
+    const detail = formatRateFormula(line, "ur");
+    const amt =
+      line.amount !== null ? `Rs ${formatMoney(line.amount)}` : "ریٹ باقی";
+    lines.push(`${line.item.emoji} ${name}`);
+    lines.push(`   ${detail} = *${amt}*`);
+  }
+
+  lines.push("————————————");
+  lines.push(`*کل بل: Rs ${formatMoney(calc.grandTotal)}*`);
+  if (isSplit) {
+    if (draft.cashReceived > 0)
+      lines.push(`نقد وصول: Rs ${formatMoney(draft.cashReceived)}`);
+    if (draft.onlineReceived > 0)
+      lines.push(`آن لائن وصول: Rs ${formatMoney(draft.onlineReceived)}`);
+    if (draft.khataAmount > 0)
+      lines.push(`باقی کھاتہ: Rs ${formatMoney(draft.khataAmount)}`);
+  } else if (isOnline) {
+    lines.push(`آن لائن وصول: Rs ${formatMoney(draft.onlineReceived)}`);
+  } else if (!isDraft && draft.tenderedAmount && draft.changeGiven) {
+    lines.push(`نوٹ دیا: Rs ${formatMoney(draft.tenderedAmount)}`);
+    lines.push(`بقایا واپس: Rs ${formatMoney(draft.changeGiven)}`);
+  }
+  if (qrUrl) {
+    lines.push("");
+    lines.push(`ڈیجیٹل رسید: ${qrUrl}`);
+  }
+  lines.push("");
+  lines.push("آپ کی خریداری کا شکریہ!");
+
+  const phone = customerPhone ? sanitizePhoneForWhatsApp(customerPhone) : "";
+  const encoded = encodeURIComponent(lines.join("\n"));
+  return phone
+    ? `https://wa.me/${phone}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}
+
+export function formatWhatsAppReminderUrl(
+  customer: Customer,
+  shopName: string
+): string {
+  const balance = formatMoney(Math.max(0, customer.balance));
+  const msg = [
+    `السلام علیکم ${customer.name} صاحب،`,
+    `امید ہے آپ خیریت سے ہوں گے۔`,
+    ``,
+    `${shopName || "ہماری دکان"} کے کھاتے میں آپ کے *Rs ${balance}* واجب الادا ہیں۔`,
+    `جب سہولت ہو براہ کرم ادائیگی فرما دیں۔`,
+    ``,
+    `شکریہ!`,
+  ].join("\n");
+
+  const phone = sanitizePhoneForWhatsApp(customer.phone);
+  const encoded = encodeURIComponent(msg);
+  return phone
+    ? `https://wa.me/${phone}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
+}
+
+export function getSpokenBillSummary(
+  calc: BillCalculation,
+  lang: Language
+): string {
+  const totalStr = formatMoney(calc.grandTotal);
+  if (lang === "en") {
+    if (calc.hasMissingRates) {
+      return `Current total is ${totalStr} rupees. ${calc.missingRateCount} item${calc.missingRateCount === 1 ? "" : "s"} still need a rate.`;
+    }
+    return `Total bill is ${totalStr} rupees.`;
+  }
+  if (calc.hasMissingRates) {
+    return `ابھی تک کل بل ${totalStr} روپے ہے۔ ${calc.missingRateCount} سامان کا ریٹ لکھنا باقی ہے۔`;
+  }
+  return `کل بل ${totalStr} روپے ہے`;
+}
+
+export function getSpokenBillSummaryHindi(
+  calc: BillCalculation,
+  lang: Language
+): string | undefined {
+  if (lang === "en") return undefined;
+  const words = numberToHindiWords(calc.grandTotal);
+  if (calc.hasMissingRates) {
+    return `कुल ${words} रुपये। बाक़ी रेट बताएं।`;
+  }
+  return `कुल ${words} रुपये।`;
+}
+
+export function getSavedBillCalculation(bill: SavedBill): BillCalculation {
+  return calculateBill(bill.items);
+}

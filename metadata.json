@@ -1,0 +1,6 @@
+{
+  "name": "BoloBill (بولو بل)",
+  "description": "Boliye, bill tayyar — Voice billing and khata app for Pakistani kiryana shopkeepers supporting Urdu, Punjabi, and Roman Urdu.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
