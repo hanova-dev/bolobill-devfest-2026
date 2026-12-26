@@ -95,12 +95,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Start the emulator
+        timeout-minutes: 8
+        env:
+          ANDROID_AVD_HOME: /home/runner/.android/avd
         run: |
+          mkdir -p "$ANDROID_AVD_HOME"
           TOOLS="$ANDROID_HOME/cmdline-tools/latest/bin"
           IMAGE="system-images;android-34;google_apis;x86_64"
           (yes || true) | "$TOOLS/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
           echo no | "$TOOLS/avdmanager" create avd -n phone -k "$IMAGE" -d pixel_5
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect > emulator.log 2>&1 &
+          sleep 15 && cat emulator.log
           "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
       - name: Open the app and check it draws its first screen
         run: bash scripts/smoke-test.sh
@@ -111,6 +116,7 @@ jobs:
           path: |
             screen-*.png
             logcat.txt
+            emulator.log
 
   release:
     needs: smoke-test
